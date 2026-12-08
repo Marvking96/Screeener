@@ -3,6 +3,8 @@ name: Screener
 on:
   schedule:
     - cron: "15 22 * * 1-5"   # Mo-Fr um 22:15 UTC, nach Börsenschluss in den USA
+    - cron: "15 1 * * 2-6"    # Ersatztermine, falls GitHub den Lauf um 22:15 verspätet oder auslässt
+    - cron: "15 4 * * 2-6"
     - cron: "45 17 * * 1-5"   # Mo-Fr um 17:45 UTC, nach Xetra-Schluss: speichert nur die europäischen Kurse
   workflow_dispatch:           # erlaubt den Start per Knopfdruck
 
