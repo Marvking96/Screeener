@@ -6,7 +6,6 @@ ABBV;AbbVie;S&P 500
 ACN;Accenture;S&P 500
 ADBE;Adobe Inc.;S&P 500
 AMD;Advanced Micro Devices;S&P 500
-AES;AES Corporation;S&P 500
 AFL;Aflac;S&P 500
 A;Agilent Technologies;S&P 500
 APD;Air Products;S&P 500
@@ -61,7 +60,6 @@ BAX;Baxter International;S&P 500
 BDX;Becton Dickinson;S&P 500
 BRK-B;Berkshire Hathaway;S&P 500
 BBY;Best Buy;S&P 500
-TECH;Bio-Techne;S&P 500
 BIIB;Biogen;S&P 500
 BLK;BlackRock;S&P 500
 BX;Blackstone Inc.;S&P 500
@@ -393,6 +391,7 @@ RSG;Republic Services;S&P 500
 RMD;ResMed;S&P 500
 RVTY;Revvity;S&P 500
 HOOD;Robinhood Markets;S&P 500
+RKT;Rocket Companies;S&P 500
 ROK;Rockwell Automation;S&P 500
 ROL;Rollins, Inc.;S&P 500
 ROP;Roper Technologies;S&P 500
@@ -407,6 +406,7 @@ SLB;Schlumberger;S&P 500
 STX;Seagate Technology;S&P 500
 SRE;Sempra;S&P 500
 NOW;ServiceNow;S&P 500
+SN;SharkNinja;S&P 500
 SHW;Sherwin-Williams;S&P 500
 SPG;Simon Property Group;S&P 500
 SKYD;Skydance;S&P 500
