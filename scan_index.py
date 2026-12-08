@@ -447,13 +447,41 @@ def tageskerzen_aus_stunden(ticker):
     return tage.astype(float)
 
 
+# Wann der Handelstag einer Börse fertig ist (Ortszeit der Börse, mit etwas Puffer nach Handelsschluss)
+BOERSE = {"USD": ("America/New_York", (16, 15)), "EUR": ("Europe/Berlin", (17, 45))}
+
+
+def erster_unfertiger_tag(waehrung):
+    """Ab diesem Datum ist eine Tageskerze noch nicht fertig: heute, solange der Handel läuft oder noch kommt."""
+    zone, schluss = BOERSE.get(waehrung, BOERSE["EUR"])
+    jetzt = pd.Timestamp.now(tz=zone)
+    heute = jetzt.tz_localize(None).normalize()
+    return heute if (jetzt.hour, jetzt.minute) < schluss else heute + pd.Timedelta(days=1)
+
+
+def entferne_unfertige_tage(serien, waehrung_von):
+    """Entfernt die heutige Kerze, solange die Börse noch nicht geschlossen hat. So darf der Screener zu jeder
+    Uhrzeit laufen (GitHub startet geplante Läufe oft Stunden später, manchmal mitten im Handel)."""
+    grenzen = {w: erster_unfertiger_tag(w) for w in BOERSE}
+    entfernt = 0
+    for t, s in list(serien.items()):
+        grenze = grenzen.get(waehrung_von(t), grenzen["EUR"])
+        if len(s) and s.index[-1] >= grenze:
+            rest = s[s.index < grenze]
+            if len(rest):
+                serien[t] = rest
+            else:
+                del serien[t]
+            entfernt += 1
+    if entfernt:
+        print(f"Unfertige Tageskerze von heute bei {entfernt} Aktien entfernt (Börse noch offen)")
+
+
 def europa_aus_stunden(serien, tickers):
     """Ergänzt bei europäischen Aktien fertige Börsentage aus Stundenkerzen, die in den Tageskerzen (noch) fehlen.
     Nach Mitternacht fehlt bei Yahoo dort oft der Vortag. Das wird hier unabhängig von den US-Aktien geprüft,
     damit es auch an US-Feiertagen auffällt. Der heutige Tag zählt erst nach Xetra-Schluss (17:45 Uhr)."""
-    jetzt = pd.Timestamp.now(tz="Europe/Berlin")
-    heute = jetzt.tz_localize(None).normalize()
-    grenze = heute if (jetzt.hour, jetzt.minute) >= (17, 45) else heute - pd.Timedelta(days=1)
+    grenze = erster_unfertiger_tag("EUR") - pd.Timedelta(days=1)
     ergaenzt, fehler = 0, 0
     for t in tickers:
         if t not in serien:
@@ -542,9 +570,10 @@ def nur_europa(liste):
     tickers = list(europa["Kürzel"])
     print(f"Abendlauf: {len(tickers)} europäische Aktien ...")
     serien, ohne_daten = lade_serien(tickers)
+    entferne_unfertige_tage(serien, lambda t: "EUR")
     europa_aus_stunden(serien, tickers)
-    heute = pd.Timestamp.now(tz="UTC").tz_localize(None).normalize()
-    ergaenze_aus_kursdateien(serien, heute)        # nie Tage verlieren, die schon gespeichert sind
+    ergaenze_aus_kursdateien(serien, erster_unfertiger_tag("EUR") - pd.Timedelta(days=1))   # nie gespeicherte Tage verlieren
+    entferne_unfertige_tage(serien, lambda t: "EUR")
     schreibe_kursdateien(serien, aufraeumen=False)
     stand = Counter(s.index[-1].strftime("%d.%m.%Y") for s in serien.values())
     print("Letzter Handelstag in den Daten:", dict(stand), f"· ohne Daten: {len(ohne_daten)}")
@@ -562,6 +591,8 @@ def main():
     print(f"{len(tickers)} Aktien in {LISTE}. Lade Kurse in Blöcken zu {BLOCK} ... (yfinance {getattr(yf, '__version__', '?')})")
 
     serien, ohne_daten = lade_serien(tickers)
+    waehrung_von = lambda t: WAEHRUNG.get(indizes.get(t, "-"), "EUR")
+    entferne_unfertige_tage(serien, waehrung_von)
     europa_aus_stunden(serien, [t for t in tickers if WAEHRUNG.get(indizes.get(t, "-"), "EUR") != "USD"])
     # neuester Handelstag je Index (US- und europäische Börsen haben verschiedene Feiertage)
     refs = {}
@@ -576,9 +607,13 @@ def main():
         ergaenze_aus_kursdateien(serien, ref_von)
         veraltet = [t for t in veraltet if serien[t].index[-1] < ref_von[t]]
         print(f"  Danach weiterhin mit älterem Datenstand: {len(veraltet)}")
+    entferne_unfertige_tage(serien, waehrung_von)     # falls ein Nachladeweg doch eine Kerze von heute brachte
     # in der App markiert wird jede Aktie, deren letzter Tag älter ist als der neueste Handelstag insgesamt
     # (z. B. US-Aktien an einem US-Feiertag oder DAX-Aktien, falls Yahoo einen Tag gar nicht liefert)
-    veraltet = [t for t, s in serien.items() if ref is not None and s.index[-1] < ref]
+    # Ausnahme: Börsen, deren Handelstag 'ref' noch gar nicht vorbei ist (z. B. US-Aktien bei einem Lauf am Abend)
+    fertig = {w: erster_unfertiger_tag(w) for w in BOERSE}
+    veraltet = [t for t, s in serien.items() if ref is not None and s.index[-1] < ref_von.get(t, ref)
+                or (ref is not None and s.index[-1] < ref and fertig.get(waehrung_von(t), ref) > ref)]
 
     vol = volumen_kennzahlen(serien, indizes)
 
