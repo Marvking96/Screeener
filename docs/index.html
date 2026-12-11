@@ -882,8 +882,13 @@ function volumenZeile(e) {
   return el("p", {class: "volzeile", text: text});
 }
 
+// "Daten vom …" nur, wenn die Aktie wirklich hinterherhinkt: der Screener hat sie als veraltet gemeldet oder sie ist
+// älter als der neueste Handelstag ihres eigenen Index. Bei einem Lauf am Abend (US-Börse noch offen) sind die
+// US-Aktien vom Vortag also nicht markiert.
 function badgeAlt(e) {
-  return (e.stand && state.daten.letzter_handelstag && e.stand < state.daten.letzter_handelstag)
+  const d = state.daten, tag = (d.handelstage && d.handelstage[e.index]) || d.letzter_handelstag;
+  const gemeldet = Array.isArray(d.veraltet) && d.veraltet.includes(e.kuerzel);
+  return (e.stand && (gemeldet || (tag && e.stand < tag)))
     ? el("span", {class: "badge alt", text: "Daten vom " + kurzDatum(e.stand)}) : null;
 }
 
