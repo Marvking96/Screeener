@@ -12,7 +12,6 @@ APD;Air Products;S&P 500
 ABNB;Airbnb;S&P 500
 AKAM;Akamai Technologies;S&P 500
 ALB;Albemarle Corporation;S&P 500
-ARE;Alexandria Real Estate Equities;S&P 500
 ALGN;Align Technology;S&P 500
 ALLE;Allegion;S&P 500
 LNT;Alliant Energy;S&P 500
@@ -96,6 +95,7 @@ CF;CF Industries;S&P 500
 CRL;Charles River Laboratories;S&P 500
 SCHW;Charles Schwab Corporation;S&P 500
 CHTR;Charter Communications;S&P 500
+LNG;Cheniere Energy;S&P 500
 CVX;Chevron Corporation;S&P 500
 CMG;Chipotle Mexican Grill;S&P 500
 CB;Chubb Limited;S&P 500
@@ -319,7 +319,6 @@ MPWR;Monolithic Power Systems;S&P 500
 MNST;Monster Beverage;S&P 500
 MCO;Moody's Corporation;S&P 500
 MS;Morgan Stanley;S&P 500
-MOS;Mosaic Company (The);S&P 500
 MSI;Motorola Solutions;S&P 500
 MSCI;MSCI;S&P 500
 NDAQ;Nasdaq, Inc.;S&P 500
@@ -393,6 +392,7 @@ RVTY;Revvity;S&P 500
 HOOD;Robinhood Markets;S&P 500
 RKT;Rocket Companies;S&P 500
 ROK;Rockwell Automation;S&P 500
+ROIV;Roivant Sciences;S&P 500
 ROL;Rollins, Inc.;S&P 500
 ROP;Roper Technologies;S&P 500
 ROST;Ross Stores;S&P 500
