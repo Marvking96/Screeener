@@ -598,6 +598,21 @@ def main():
     refs = {}
     for idx in sorted(set(indizes.get(t, "-") for t in serien)):
         refs[idx] = referenzdatum({t: s for t, s in serien.items() if indizes.get(t, "-") == idx})
+    # Ein früherer Lauf kann schon einen neueren Handelstag gehabt haben als Yahoo jetzt liefert (z. B. fehlt nachts
+    # oft die letzte Tageskerze). Dann gilt der frühere Stand; die fehlenden Tage kommen unten aus den Kursdateien.
+    try:
+        with open(AUSGABE, encoding="utf-8") as f:
+            frueher = json.load(f).get("handelstage") or {}
+    except Exception:
+        frueher = {}
+    for idx, tag in frueher.items():
+        try:
+            tag = pd.Timestamp(tag)
+        except Exception:
+            continue
+        if idx in refs and refs[idx] is not None and refs[idx] < tag < erster_unfertiger_tag(WAEHRUNG.get(idx, "EUR")):
+            print(f"{idx}: Yahoo liefert nur bis {refs[idx]:%d.%m.%Y}, ein früherer Lauf hatte schon den {tag:%d.%m.%Y}")
+            refs[idx] = tag
     ref_von = {t: refs[indizes.get(t, "-")] for t in serien}
     gueltig = [r for r in refs.values() if r is not None]
     ref = max(gueltig) if gueltig else None
